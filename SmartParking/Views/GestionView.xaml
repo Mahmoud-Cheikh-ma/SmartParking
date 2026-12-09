@@ -1,0 +1,194 @@
+<UserControl x:Class="SmartParking.Views.GestionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0.85*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="1.15*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Tarifs, réglages, base de démonstration ===== -->
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource Carte}">
+                    <StackPanel>
+                        <TextBlock Text="Tarifs horaires (visiteurs)" Style="{StaticResource SousTitre}"/>
+                        <DataGrid x:Name="GrilleTarifs" IsReadOnly="False" RowHeight="36">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Type de place" Binding="{Binding TypeTexte, Mode=OneWay}"
+                                                    IsReadOnly="True" Width="120"/>
+                                <DataGridTextColumn Header="Prix (DH / h)" Binding="{Binding PrixHoraire}" Width="95"
+                                                    EditingElementStyle="{StaticResource EditionCellule}"/>
+                                <DataGridTextColumn Header="Règle" Binding="{Binding Regle, Mode=OneWay}" IsReadOnly="True" Width="*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextWrapping" Value="Wrap"/>
+                                            <Setter Property="Foreground" Value="{StaticResource TexteDoux}"/>
+                                            <Setter Property="FontSize" Value="12"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <DockPanel Margin="0,12,0,0">
+                            <Button DockPanel.Dock="Right" Content="Enregistrer les tarifs" Click="BtnTarifs_Click"/>
+                            <TextBlock x:Name="TxtMessageTarifs" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Ticket perdu, carte et abonnement" Style="{StaticResource SousTitre}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Ticket perdu (DH)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                                <TextBox x:Name="TxtFrais"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Carte d'abonné (DH)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                                <TextBox x:Name="TxtPrixCarte" ToolTip="Payée une seule fois, à l'inscription"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="Abonnement / mois (DH)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                                <TextBox x:Name="TxtPrixAbonnement"/>
+                            </StackPanel>
+                        </Grid>
+                        <DockPanel Margin="0,12,0,0">
+                            <Button DockPanel.Dock="Right" Content="Enregistrer" Click="BtnReglages_Click"/>
+                            <TextBlock x:Name="TxtMessageReglages" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Base de démonstration" Style="{StaticResource SousTitre}"/>
+                        <TextBlock Text="Supprime toutes les données et recrée le parking de démonstration (3 niveaux, 36 abonnés, 30 jours d'historique)."
+                                   Foreground="{StaticResource TexteDoux}" TextWrapping="Wrap"/>
+                        <Button x:Name="BtnReinitialiser" Content="Réinitialiser la base" Style="{StaticResource BoutonDanger}"
+                                HorizontalAlignment="Left" Margin="0,12,0,0" Click="BtnReinitialiser_Click"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===== Abonnés ===== -->
+        <Border Grid.Column="2" Style="{StaticResource Carte}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                    <TextBlock x:Name="TxtResume" DockPanel.Dock="Right" Foreground="{StaticResource TexteDoux}" VerticalAlignment="Center"/>
+                    <TextBlock Text="Abonnés" Style="{StaticResource SousTitre}" Margin="0"/>
+                </DockPanel>
+
+                <DataGrid x:Name="GrilleAbonnes" Grid.Row="1" IsReadOnly="False" SelectionChanged="GrilleAbonnes_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nom" Binding="{Binding NomComplet, Mode=OneWay}" IsReadOnly="True" Width="*"/>
+                        <DataGridTextColumn Header="Carte" Binding="{Binding NumeroCarte, Mode=OneWay}" IsReadOnly="True" Width="84"
+                                            FontFamily="Consolas"/>
+                        <DataGridTextColumn Header="Plaque" Binding="{Binding Immatriculation}" IsReadOnly="True" Width="100"
+                                            FontFamily="Consolas"/>
+                        <DataGridTemplateColumn Header="État" Width="185" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock x:Name="Etat" Text="{Binding EtatAbonnement, Mode=OneWay}" VerticalAlignment="Center"/>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding EstActif}" Value="False">
+                                            <Setter TargetName="Etat" Property="Foreground" Value="{StaticResource Danger}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ExpireBientot}" Value="True">
+                                            <Setter TargetName="Etat" Property="FontWeight" Value="SemiBold"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="PMR" Width="50">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding CartePmr, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Encaissement pour l'abonné sélectionné : renouvellement (1, 3 ou 12 mois) ou carte perdue -->
+                <Border Grid.Row="2" Background="#40000000" BorderBrush="{StaticResource Trait}" BorderThickness="1"
+                        CornerRadius="8" Padding="12" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtSelection" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <WrapPanel Margin="0,10,0,0">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="Durée" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                                <ComboBox x:Name="CmbDuree" Width="170" SelectionChanged="Encaissement_Changed"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Paiement" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                                <ComboBox x:Name="CmbMoyen" Width="170">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource Libelle}}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button x:Name="BtnRenouveler" Margin="0,0,8,8" Click="BtnRenouveler_Click"/>
+                            <Button x:Name="BtnCartePerdue" Style="{StaticResource BoutonSecondaire}" Margin="0,0,8,8"
+                                    Click="BtnCartePerdue_Click"/>
+                            <Button Content="Enregistrer les cartes PMR" Style="{StaticResource BoutonSecondaire}" Margin="0,0,0,8"
+                                    Click="BtnPmr_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock x:Name="TxtMessageAbonnes" Grid.Row="3" TextWrapping="Wrap" Margin="0,10,0,0"/>
+
+                <!-- Nouvel abonné : carte + durée choisie ci-dessus -->
+                <Border Grid.Row="4" Background="#40000000" BorderBrush="{StaticResource Trait}" BorderThickness="1"
+                        CornerRadius="8" Padding="12" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtTitreNouvel" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtNouveauPrenom" Grid.Column="0" ToolTip="Prénom"/>
+                            <TextBox x:Name="TxtNouveauNom" Grid.Column="2" ToolTip="Nom"/>
+                            <TextBox x:Name="TxtNouvellePlaque" Grid.Column="4" Style="{StaticResource SaisiePlaque}" FontSize="14"
+                                     ToolTip="Plaque, exemple : 12345-A-6"/>
+                            <CheckBox x:Name="ChkNouveauPmr" Grid.Column="5" Content="PMR" Margin="10,0"/>
+                            <Button Grid.Column="6" Content="Inscrire" Click="BtnAjouter_Click"/>
+                        </Grid>
+                        <TextBlock Text="Prénom · Nom · Plaque. La durée et le moyen de paiement sont ceux choisis au-dessus."
+                                   Foreground="{StaticResource TexteFaible}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

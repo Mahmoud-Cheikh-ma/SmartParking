@@ -1,0 +1,129 @@
+<Window x:Class="SmartParking.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Smart Parking — Centre commercial" Width="1400" Height="860" MinWidth="1150" MinHeight="700"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
+        Loaded="Window_Loaded" Closed="Window_Closed">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Menu latéral ===== -->
+        <Border Grid.Column="0" Background="{StaticResource Barre}" BorderBrush="{StaticResource Trait}" BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,20,6">
+                    <Border Width="38" Height="38" CornerRadius="8" Background="{StaticResource Accent}">
+                        <TextBlock Text="P" FontSize="22" FontWeight="Bold" Foreground="{StaticResource AccentTexte}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Smart Parking" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource PoliceTitre}"/>
+                        <TextBlock Text="Centre commercial" Foreground="{StaticResource TexteDoux}" FontSize="11"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Bienvenue -->
+                <Border DockPanel.Dock="Top" Margin="14,16,14,16" Padding="14,12" CornerRadius="8"
+                        Background="{StaticResource PanneauOpaque}" BorderBrush="{StaticResource Trait}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtBienvenue" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Administrateur" Foreground="{StaticResource TexteDoux}" FontSize="12" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <RadioButton x:Name="MenuCarte" DockPanel.Dock="Top" Style="{StaticResource BoutonMenu}"
+                             GroupName="Menu" Checked="Menu_Checked">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE707;" Width="28"/>
+                        <TextBlock Text="Carte du parking"/>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="MenuStationnements" DockPanel.Dock="Top" Style="{StaticResource BoutonMenu}"
+                             GroupName="Menu" Checked="Menu_Checked">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE804;" Width="28"/>
+                        <TextBlock Text="Stationnements"/>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="MenuCaisse" DockPanel.Dock="Top" Style="{StaticResource BoutonMenu}"
+                             GroupName="Menu" Checked="Menu_Checked">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE8C7;" Width="28"/>
+                        <TextBlock Text="Caisse"/>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="MenuDashboard" DockPanel.Dock="Top" Style="{StaticResource BoutonMenu}"
+                             GroupName="Menu" Checked="Menu_Checked">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE9D2;" Width="28"/>
+                        <TextBlock Text="Tableau de bord"/>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="MenuGestion" DockPanel.Dock="Top" Style="{StaticResource BoutonMenu}"
+                             GroupName="Menu" Checked="Menu_Checked">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE713;" Width="28"/>
+                        <TextBlock Text="Gestion"/>
+                    </StackPanel>
+                </RadioButton>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="20,0,20,20">
+                    <CheckBox x:Name="ChkSimulation" Content="Simulation des capteurs" Foreground="{StaticResource TexteDoux}"
+                              Margin="0,0,0,14" Checked="ChkSimulation_Changed" Unchecked="ChkSimulation_Changed"
+                              ToolTip="Des véhicules arrivent et repartent automatiquement (démonstration en temps réel)"/>
+                    <Button Content="Déconnexion" Style="{StaticResource BoutonSecondaire}" Click="BtnDeconnexion_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Zone principale : le fond change (béton, marbre VIP) selon l'écran et le niveau ===== -->
+        <Grid x:Name="ZonePrincipale" Grid.Column="1" Background="{StaticResource FondPage}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- En-tête : titre + compteurs en temps réel -->
+            <Border Grid.Row="0" Background="#73000000" BorderBrush="{StaticResource Trait}" BorderThickness="0,0,0,1"
+                    Padding="26,14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border BorderBrush="{StaticResource TraitFort}" BorderThickness="1" CornerRadius="12"
+                                Padding="10,4" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource CouleurLibre}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtLibres" Margin="7,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border BorderBrush="{StaticResource TraitFort}" BorderThickness="1" CornerRadius="12"
+                                Padding="10,4" Margin="0,0,18,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource CouleurOccupee}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtOccupees" Margin="7,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="TxtHeure" FontSize="18" FontFamily="{StaticResource PoliceTitre}"
+                                   VerticalAlignment="Center" Foreground="{StaticResource TexteDoux}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="TxtTitrePage" Style="{StaticResource Titre}" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+
+            <ContentControl x:Name="Contenu" Grid.Row="1" Margin="22,18,22,22"/>
+
+            <!-- Message de bienvenue (disparaît après quelques secondes) -->
+            <Border x:Name="Accueil" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top"
+                    Margin="0,16,0,0" Padding="24,12" CornerRadius="8" Background="{StaticResource PanneauOpaque}"
+                    BorderBrush="{StaticResource Accent}" BorderThickness="1" IsHitTestVisible="False">
+                <StackPanel>
+                    <TextBlock x:Name="TxtAccueil" FontFamily="{StaticResource PoliceTitre}" FontSize="20" FontWeight="SemiBold"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TxtAccueilDetail" Foreground="{StaticResource TexteDoux}" FontSize="13"
+                               HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
