@@ -1,9 +1,611 @@
-﻿<Application x:Class="SmartParking.App"
+<Application x:Class="SmartParking.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:SmartParking"
-             StartupUri="MainWindow.xaml">
+             xmlns:conv="clr-namespace:SmartParking.Converters"
+             StartupUri="Views/LoginWindow.xaml">
     <Application.Resources>
-         
+        <ResourceDictionary>
+            <!-- Les couleurs sont dans Themes/Palette.xaml : un seul fichier à modifier pour changer de thème -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Palette.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- ===== Polices ===== -->
+            <!-- Icônes de Windows (Segoe Fluent Icons sur Windows 11, Segoe MDL2 Assets sur Windows 10) -->
+            <FontFamily x:Key="Icones">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+            <FontFamily x:Key="PoliceTitre">Segoe UI Variable Display, Segoe UI</FontFamily>
+            <FontFamily x:Key="PoliceChiffres">Consolas</FontFamily>
+
+            <!-- ===== Convertisseurs ===== -->
+            <conv:LibelleConverter x:Key="Libelle"/>
+            <conv:StatutVersCouleurConverter x:Key="StatutCouleur"/>
+            <BooleanToVisibilityConverter x:Key="BoolVisible"/>
+
+            <!-- ===== Textes ===== -->
+            <Style x:Key="Titre" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="22"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="FontFamily" Value="{StaticResource PoliceTitre}"/>
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+            </Style>
+            <Style x:Key="SousTitre" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Margin" Value="0,0,0,10"/>
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+            </Style>
+            <Style x:Key="Etiquette" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Foreground" Value="{StaticResource TexteDoux}"/>
+                <Setter Property="Margin" Value="0,8,0,3"/>
+            </Style>
+            <Style x:Key="Icone" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource Icones}"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+
+            <!-- ===== Panneaux ===== -->
+            <Style x:Key="Carte" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource Panneau}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Padding" Value="16"/>
+            </Style>
+            <Style x:Key="CarteAccent" TargetType="Border" BasedOn="{StaticResource Carte}">
+                <Setter Property="BorderBrush" Value="{StaticResource TraitFort}"/>
+            </Style>
+
+            <!-- ===== Boutons (couleurs plates) ===== -->
+            <ControlTemplate x:Key="ModeleBouton" TargetType="Button">
+                <Border x:Name="Fond" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6"
+                        Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter TargetName="Fond" Property="Opacity" Value="0.82"/>
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="Fond" Property="Opacity" Value="0.4"/>
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+
+            <Style x:Key="BoutonBase" TargetType="Button">
+                <Setter Property="Foreground" Value="{StaticResource AccentTexte}"/>
+                <Setter Property="Background" Value="{StaticResource Accent}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Padding" Value="16,8"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template" Value="{StaticResource ModeleBouton}"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{StaticResource AccentSurvol}"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource AccentSurvol}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style TargetType="Button" BasedOn="{StaticResource BoutonBase}"/>
+            <Style x:Key="BoutonSecondaire" TargetType="Button" BasedOn="{StaticResource BoutonBase}">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource TraitFort}"/>
+                <Setter Property="FontWeight" Value="Normal"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{StaticResource AccentLeger}"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="BoutonDanger" TargetType="Button" BasedOn="{StaticResource BoutonBase}">
+                <Setter Property="Background" Value="{StaticResource Danger}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource Danger}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{StaticResource Danger}"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource Texte}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="BoutonLien" TargetType="Button">
+                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <TextBlock x:Name="Lien" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center"/>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Lien" Property="TextDecorations" Value="Underline"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- Bouton carré avec une seule icône (fermer, etc.) -->
+            <Style x:Key="BoutonIcone" TargetType="Button" BasedOn="{StaticResource BoutonSecondaire}">
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="FontFamily" Value="{StaticResource Icones}"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Padding" Value="7"/>
+                <Setter Property="Foreground" Value="{StaticResource TexteDoux}"/>
+            </Style>
+
+            <!-- ===== Champs de saisie sombres ===== -->
+            <Style TargetType="TextBox">
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                <Setter Property="Background" Value="{StaticResource Champ}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource TraitFort}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+                <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
+                <Setter Property="Padding" Value="8,7"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TextBox">
+                            <Border x:Name="Cadre" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False"
+                                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Cadre" Property="BorderBrush" Value="{StaticResource TexteFaible}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Cadre" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Cadre" Property="Opacity" Value="0.5"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- Saisie d'une plaque : blanche, police à chasse fixe, comme une vraie plaque -->
+            <Style x:Key="SaisiePlaque" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                <Setter Property="Background" Value="White"/>
+                <Setter Property="Foreground" Value="Black"/>
+                <Setter Property="CaretBrush" Value="Black"/>
+                <Setter Property="BorderBrush" Value="#1A1A1A"/>
+                <Setter Property="BorderThickness" Value="2"/>
+                <Setter Property="FontFamily" Value="{StaticResource PoliceChiffres}"/>
+                <Setter Property="CharacterCasing" Value="Upper"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            </Style>
+            <!-- Édition d'une cellule de tableau -->
+            <Style x:Key="EditionCellule" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                <Setter Property="Padding" Value="4,2"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+            </Style>
+            <Style TargetType="PasswordBox">
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                <Setter Property="Background" Value="{StaticResource Champ}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource TraitFort}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+                <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
+                <Setter Property="Padding" Value="8,7"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="PasswordBox">
+                            <Border x:Name="Cadre" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False"
+                                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Cadre" Property="BorderBrush" Value="{StaticResource TexteFaible}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Cadre" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ===== Liste déroulante sombre ===== -->
+            <Style TargetType="ComboBox">
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                <Setter Property="Background" Value="{StaticResource Champ}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource TraitFort}"/>
+                <Setter Property="Padding" Value="10,6,28,6"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="SnapsToDevicePixels" Value="True"/>
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ComboBox">
+                            <Grid>
+                                <ToggleButton Focusable="False" ClickMode="Press"
+                                              IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border x:Name="Cadre" CornerRadius="6" BorderThickness="1"
+                                                    Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                    BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}">
+                                                <TextBlock Text="&#xE70D;" FontFamily="{StaticResource Icones}" FontSize="10"
+                                                           Foreground="{StaticResource TexteDoux}" HorizontalAlignment="Right"
+                                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Cadre" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <ContentPresenter IsHitTestVisible="False" Margin="{TemplateBinding Padding}"
+                                                  Content="{TemplateBinding SelectionBoxItem}"
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                  ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                  ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                                  VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
+                                       PopupAnimation="Fade"
+                                       IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <Border Background="{StaticResource PanneauOpaque}" BorderBrush="{StaticResource TraitFort}"
+                                            BorderThickness="1" CornerRadius="6" Margin="0,4,0,0" Padding="0,4"
+                                            MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                            MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                        <ScrollViewer>
+                                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="ComboBoxItem">
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                <Setter Property="Padding" Value="10,6"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ComboBoxItem">
+                            <Border x:Name="Fond" Background="Transparent" Padding="{TemplateBinding Padding}"
+                                    CornerRadius="4" Margin="4,1">
+                                <ContentPresenter/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsHighlighted" Value="True">
+                                    <Setter TargetName="Fond" Property="Background" Value="{StaticResource AccentLeger}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ===== Cases à cocher et boutons radio ===== -->
+            <Style TargetType="CheckBox">
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="CheckBox">
+                            <StackPanel Orientation="Horizontal" Background="Transparent">
+                                <Border x:Name="Case" Width="18" Height="18" CornerRadius="4" BorderThickness="1.2"
+                                        Background="{StaticResource Champ}" BorderBrush="{StaticResource TexteFaible}"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="Coche" Text="&#xE73E;" FontFamily="{StaticResource Icones}" FontSize="11"
+                                               Foreground="{StaticResource AccentTexte}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" Visibility="Collapsed"/>
+                                </Border>
+                                <ContentPresenter x:Name="Texte" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Case" Property="Background" Value="{StaticResource Accent}"/>
+                                    <Setter TargetName="Case" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                    <Setter TargetName="Coche" Property="Visibility" Value="Visible"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Case" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                                <Trigger Property="Content" Value="{x:Null}">
+                                    <Setter TargetName="Texte" Property="Margin" Value="0"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.5"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <StackPanel Orientation="Horizontal" Background="Transparent">
+                                <Grid Width="18" Height="18" VerticalAlignment="Center">
+                                    <Ellipse x:Name="Rond" Fill="{StaticResource Champ}" Stroke="{StaticResource TexteFaible}" StrokeThickness="1.2"/>
+                                    <Ellipse x:Name="Point" Width="8" Height="8" Fill="{StaticResource Accent}" Visibility="Collapsed"/>
+                                </Grid>
+                                <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Rond" Property="Stroke" Value="{StaticResource Accent}"/>
+                                    <Setter TargetName="Point" Property="Visibility" Value="Visible"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Rond" Property="Stroke" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Menu latéral : RadioButton présenté comme une entrée de menu (barre d'accent à gauche) -->
+            <Style x:Key="BoutonMenu" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{StaticResource TexteDoux}"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Margin" Value="10,1"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Fond" Background="Transparent" CornerRadius="6">
+                                <Grid>
+                                    <Border x:Name="Barre" Width="3" HorizontalAlignment="Left" Margin="0,8"
+                                            CornerRadius="2" Background="Transparent"/>
+                                    <ContentPresenter Margin="14,10"/>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Fond" Property="Background" Value="#0FFFFFFF"/>
+                                    <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Fond" Property="Background" Value="#14FFFFFF"/>
+                                    <Setter TargetName="Barre" Property="Background" Value="{StaticResource Accent}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Onglets (RadioButton) : filtres des listes -->
+            <Style x:Key="Onglet" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{StaticResource TexteDoux}"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Fond" Background="Transparent" BorderBrush="{StaticResource TraitFort}"
+                                    BorderThickness="1" CornerRadius="6" Padding="16,9">
+                                <ContentPresenter HorizontalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Fond" Property="Background" Value="{StaticResource AccentLeger}"/>
+                                    <Setter TargetName="Fond" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ===== Barres de défilement fines ===== -->
+            <Style x:Key="PouceDefilement" TargetType="Thumb">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Thumb">
+                            <Border x:Name="Pouce" CornerRadius="3" Background="{StaticResource TraitFort}"/>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Pouce" Property="Background" Value="{StaticResource TexteDoux}"/>
+                                </Trigger>
+                                <Trigger Property="IsDragging" Value="True">
+                                    <Setter TargetName="Pouce" Property="Background" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="PageDefilement" TargetType="RepeatButton">
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RepeatButton">
+                            <Border Background="Transparent"/>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="ScrollBar">
+                <Setter Property="Width" Value="8"/>
+                <Setter Property="MinWidth" Value="8"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="1,2">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource PageDefilement}"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource PouceDefilement}"/>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource PageDefilement}"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="Orientation" Value="Horizontal">
+                        <Setter Property="Width" Value="Auto"/>
+                        <Setter Property="MinWidth" Value="0"/>
+                        <Setter Property="Height" Value="8"/>
+                        <Setter Property="MinHeight" Value="8"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ScrollBar">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="False" Margin="2,1">
+                                        <Track.DecreaseRepeatButton>
+                                            <RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource PageDefilement}"/>
+                                        </Track.DecreaseRepeatButton>
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource PouceDefilement}"/>
+                                        </Track.Thumb>
+                                        <Track.IncreaseRepeatButton>
+                                            <RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource PageDefilement}"/>
+                                        </Track.IncreaseRepeatButton>
+                                    </Track>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- ===== Infobulles et barres de progression ===== -->
+            <Style TargetType="ToolTip">
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                <Setter Property="Background" Value="{StaticResource PanneauOpaque}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource TraitFort}"/>
+                <Setter Property="Padding" Value="10,6"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToolTip">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="ProgressBar">
+                <Setter Property="Height" Value="6"/>
+                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                <Setter Property="Background" Value="{StaticResource Trait}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ProgressBar">
+                            <Grid>
+                                <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="3"/>
+                                <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="3"
+                                        HorizontalAlignment="Left"/>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ===== Badge de statut et plaque d'immatriculation ===== -->
+            <DataTemplate x:Key="BadgeStatut">
+                <Border CornerRadius="4" Padding="8,2" HorizontalAlignment="Left"
+                        Background="{Binding Statut, Converter={StaticResource StatutCouleur}}">
+                    <TextBlock Text="{Binding Statut, Converter={StaticResource Libelle}}"
+                               Foreground="White" FontSize="12" FontWeight="SemiBold"/>
+                </Border>
+            </DataTemplate>
+            <Style x:Key="Plaque" TargetType="Border">
+                <Setter Property="Background" Value="White"/>
+                <Setter Property="BorderBrush" Value="#1A1A1A"/>
+                <Setter Property="BorderThickness" Value="1.2"/>
+                <Setter Property="CornerRadius" Value="3"/>
+                <Setter Property="Padding" Value="8,1"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+            </Style>
+
+            <!-- ===== Tableaux sombres ===== -->
+            <Style TargetType="DataGrid">
+                <Setter Property="AutoGenerateColumns" Value="False"/>
+                <Setter Property="IsReadOnly" Value="True"/>
+                <Setter Property="CanUserAddRows" Value="False"/>
+                <Setter Property="SelectionMode" Value="Single"/>
+                <Setter Property="HeadersVisibility" Value="Column"/>
+                <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+                <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource Trait}"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="RowBackground" Value="Transparent"/>
+                <Setter Property="AlternatingRowBackground" Value="#08FFFFFF"/>
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                <Setter Property="RowHeight" Value="34"/>
+                <Setter Property="FontSize" Value="13"/>
+            </Style>
+            <Style TargetType="DataGridColumnHeader">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{StaticResource TexteDoux}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Padding" Value="8,8"/>
+                <Setter Property="BorderBrush" Value="{StaticResource TraitFort}"/>
+                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            </Style>
+            <Style TargetType="DataGridRow">
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#0FFFFFFF"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style TargetType="DataGridCell">
+                <Setter Property="Padding" Value="8,0"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="DataGridCell">
+                            <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Background" Value="{StaticResource AccentLeger}"/>
+                        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

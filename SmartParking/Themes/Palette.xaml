@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Palette « graphite et argent » (couleurs plates, sans dégradé).
+        Pour changer le thème, il suffit de modifier les couleurs de ce fichier.
+    -->
+    <Color x:Key="CFond">#121417</Color>
+    <Color x:Key="CBarre">#0C0E10</Color>
+    <Color x:Key="CPanneau">#1B1E23</Color>
+    <Color x:Key="CChamp">#15181C</Color>
+    <Color x:Key="CTrait">#2C3037</Color>
+    <Color x:Key="CTraitFort">#454B54</Color>
+    <Color x:Key="CTexte">#E6E8EB</Color>
+    <Color x:Key="CTexteDoux">#9097A0</Color>
+    <Color x:Key="CTexteFaible">#626872</Color>
+    <Color x:Key="CAccent">#D5D9DE</Color>
+    <Color x:Key="CAccentSurvol">#F0F2F4</Color>
+    <Color x:Key="CAccentTexte">#121417</Color>
+    <Color x:Key="CLibre">#2E9E68</Color>
+    <Color x:Key="COccupee">#B8434E</Color>
+    <Color x:Key="CHorsService">#474C54</Color>
+    <Color x:Key="CEnCours">#4F7CAC</Color>
+    <Color x:Key="CDanger">#D0545F</Color>
+    <Color x:Key="CSucces">#3FAE78</Color>
+    <Color x:Key="CLed">#3CF07A</Color>
+    <Color x:Key="CLedRouge">#FF4B3E</Color>
+
+    <SolidColorBrush x:Key="Fond" Color="{StaticResource CFond}"/>
+    <SolidColorBrush x:Key="Barre" Color="{StaticResource CBarre}"/>
+    <SolidColorBrush x:Key="Panneau" Color="{StaticResource CPanneau}" Opacity="0.94"/>
+    <SolidColorBrush x:Key="PanneauOpaque" Color="{StaticResource CPanneau}"/>
+    <SolidColorBrush x:Key="Champ" Color="{StaticResource CChamp}"/>
+    <SolidColorBrush x:Key="Trait" Color="{StaticResource CTrait}"/>
+    <SolidColorBrush x:Key="TraitFort" Color="{StaticResource CTraitFort}"/>
+    <SolidColorBrush x:Key="Texte" Color="{StaticResource CTexte}"/>
+    <SolidColorBrush x:Key="TexteDoux" Color="{StaticResource CTexteDoux}"/>
+    <SolidColorBrush x:Key="TexteFaible" Color="{StaticResource CTexteFaible}"/>
+    <SolidColorBrush x:Key="Accent" Color="{StaticResource CAccent}"/>
+    <SolidColorBrush x:Key="AccentSurvol" Color="{StaticResource CAccentSurvol}"/>
+    <SolidColorBrush x:Key="AccentTexte" Color="{StaticResource CAccentTexte}"/>
+    <SolidColorBrush x:Key="AccentLeger" Color="{StaticResource CAccent}" Opacity="0.16"/>
+    <SolidColorBrush x:Key="CouleurLibre" Color="{StaticResource CLibre}"/>
+    <SolidColorBrush x:Key="CouleurOccupee" Color="{StaticResource COccupee}"/>
+    <SolidColorBrush x:Key="CouleurHorsService" Color="{StaticResource CHorsService}"/>
+    <SolidColorBrush x:Key="CouleurEnCours" Color="{StaticResource CEnCours}"/>
+    <SolidColorBrush x:Key="Danger" Color="{StaticResource CDanger}"/>
+    <SolidColorBrush x:Key="DangerLeger" Color="{StaticResource CDanger}" Opacity="0.16"/>
+    <SolidColorBrush x:Key="Succes" Color="{StaticResource CSucces}"/>
+    <SolidColorBrush x:Key="SuccesLeger" Color="{StaticResource CSucces}" Opacity="0.16"/>
+    <SolidColorBrush x:Key="Led" Color="{StaticResource CLed}"/>
+    <SolidColorBrush x:Key="LedRouge" Color="{StaticResource CLedRouge}"/>
+
+    <!-- Images de fond (générées par tools/textures.py) -->
+    <ImageBrush x:Key="FondPage" ImageSource="/Assets/fond_page.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <ImageBrush x:Key="FondNiveau" ImageSource="/Assets/fond_parking.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <ImageBrush x:Key="FondVip" ImageSource="/Assets/fond_vip.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+</ResourceDictionary>
