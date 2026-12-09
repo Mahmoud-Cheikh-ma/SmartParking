@@ -1,0 +1,180 @@
+<UserControl x:Class="SmartParking.Views.CarteView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SmartParking.Controls">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="320"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Carte interactive ===== -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Panneau lumineux (places libres par niveau, clic = changer de niveau) + recherche par plaque -->
+            <DockPanel Grid.Row="0">
+                <Border DockPanel.Dock="Right" Background="{StaticResource Panneau}" BorderBrush="{StaticResource Trait}"
+                        BorderThickness="1" CornerRadius="8" Padding="6" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE721;" Foreground="{StaticResource TexteDoux}" Margin="6,0,6,0"/>
+                        <TextBox x:Name="TxtPlaque" Width="140" FontFamily="{StaticResource PoliceChiffres}" FontSize="15"
+                                 BorderThickness="0" Background="Transparent" Padding="2,5" CharacterCasing="Upper"
+                                 KeyDown="TxtPlaque_KeyDown" ToolTip="Votre plaque, par exemple 12345-A-6 (ou seulement 12345)"/>
+                        <Button Content="Retrouver ma voiture" Padding="12,6" Margin="6,0,0,0" Click="BtnRechercher_Click"/>
+                    </StackPanel>
+                </Border>
+                <c:PanneauLed x:Name="Led" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <!-- Résultat de la recherche -->
+            <Border x:Name="BandeauResultat" Grid.Row="1" Margin="0,12,0,0" CornerRadius="8" Padding="14,6,6,6"
+                    BorderThickness="1" Visibility="Collapsed">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BoutonIcone}" Content="&#xE711;"
+                            Click="BtnFermerResultat_Click" ToolTip="Fermer"/>
+                    <TextBlock x:Name="IconeResultat" Style="{StaticResource Icone}" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="TxtResultat" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+
+            <!-- Plan du niveau, dessiné directement sur le sol (le fond de la page) -->
+            <Viewbox Grid.Row="2" Stretch="Uniform" Margin="0,12,0,0">
+                <Canvas x:Name="Plan" Width="940" Height="640"/>
+            </Viewbox>
+        </Grid>
+
+        <!-- ===== Colonne de droite : détails de la place (au clic) + caméra des plaques ===== -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border x:Name="PanneauDetails" Grid.Row="0" Style="{StaticResource Carte}" Margin="0,0,0,14" Visibility="Collapsed">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BoutonIcone}" Content="&#xE711;"
+                                VerticalAlignment="Top" Click="BtnFermerDetails_Click" ToolTip="Fermer"/>
+                        <TextBlock x:Name="TxtNumero" FontSize="24" FontWeight="SemiBold" FontFamily="{StaticResource PoliceTitre}"/>
+                    </DockPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,10">
+                        <Border x:Name="BadgeStatut" CornerRadius="4" Padding="8,2">
+                            <TextBlock x:Name="TxtStatut" Foreground="White" FontWeight="SemiBold" FontSize="12"/>
+                        </Border>
+                        <TextBlock x:Name="TxtType" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TexteDoux}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="TxtTarif" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="TxtRegle" Foreground="{StaticResource TexteDoux}" TextWrapping="Wrap" FontSize="12"/>
+                    <TextBlock x:Name="TxtAcces" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0"/>
+
+                    <!-- Véhicule garé -->
+                    <Border x:Name="PanneauVehicule" Background="#40000000" BorderBrush="{StaticResource Trait}" BorderThickness="1"
+                            CornerRadius="8" Padding="12" Margin="0,12,0,0">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock x:Name="TxtTicket" DockPanel.Dock="Right" FontFamily="{StaticResource PoliceChiffres}"
+                                           Foreground="{StaticResource TexteDoux}" FontSize="12" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource Plaque}" Padding="10,2">
+                                    <TextBlock x:Name="TxtPlaqueDetail" FontFamily="{StaticResource PoliceChiffres}" FontSize="17" Foreground="Black"/>
+                                </Border>
+                            </DockPanel>
+                            <TextBlock x:Name="TxtDepuis" Foreground="{StaticResource TexteDoux}" Margin="0,8,0,0"/>
+                            <TextBlock x:Name="TxtFormuleVehicule" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="TxtMontant" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="TxtAlerte" Foreground="{StaticResource Danger}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Actions selon la place et le rôle -->
+                    <Button x:Name="BtnGarer" Margin="0,12,0,0" Click="BtnGarer_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icone}" Text="&#xE804;" Margin="0,0,8,0"/>
+                            <TextBlock Text="Garer un véhicule ici"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnPayer" Margin="0,12,0,0" Click="BtnPayer_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icone}" Text="&#xE8C7;" Margin="0,0,8,0"/>
+                            <TextBlock Text="Encaisser à la caisse"/>
+                        </StackPanel>
+                    </Button>
+                    <UniformGrid x:Name="ActionsSecondaires" Columns="2" Margin="0,8,0,0">
+                        <Button x:Name="BtnSortie" Style="{StaticResource BoutonSecondaire}" Margin="0,0,4,0" Padding="8,7"
+                                Content="Barrière de sortie" Click="BtnSortie_Click"/>
+                        <Button x:Name="BtnTicket" Style="{StaticResource BoutonSecondaire}" Margin="4,0,0,0" Padding="8,7"
+                                Content="Voir le ticket" Click="BtnTicket_Click"/>
+                    </UniformGrid>
+                    <Button x:Name="BtnHorsService" Style="{StaticResource BoutonSecondaire}" Margin="0,8,0,0"
+                            Click="BtnHorsService_Click"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Caméra de lecture des plaques (entrées / sorties) -->
+            <Border Grid.Row="1" Style="{StaticResource Carte}" Padding="14">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource Danger}" VerticalAlignment="Center"/>
+                            <TextBlock Text="En direct" Foreground="{StaticResource TexteDoux}" FontSize="11" Margin="5,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE722;" Foreground="{StaticResource TexteDoux}" Margin="0,0,8,0"/>
+                        <TextBlock Text="Caméra des plaques" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="ListeEvenements">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Ligne" Padding="6,5" CornerRadius="4" Margin="0,0,0,2" Background="Transparent"
+                                            ToolTip="{Binding Detail}" PreviewMouseLeftButtonDown="Evenement_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding HeureTexte}" Foreground="{StaticResource TexteFaible}"
+                                                       FontFamily="{StaticResource PoliceChiffres}" FontSize="12" Width="46"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="Fleche" Text="↓" FontWeight="Bold" Width="16"
+                                                       Foreground="{StaticResource CouleurLibre}" VerticalAlignment="Center"/>
+                                            <Border Background="White" CornerRadius="2" Padding="5,0" Margin="0,0,8,0">
+                                                <TextBlock Text="{Binding Plaque}" FontFamily="{StaticResource PoliceChiffres}"
+                                                           FontSize="12" Foreground="Black"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Place}" Foreground="{StaticResource TexteDoux}" FontSize="12"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="Etoile" Text=" ★" Foreground="{StaticResource Accent}" FontSize="11"
+                                                       VerticalAlignment="Center" Visibility="Collapsed"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Entree}" Value="False">
+                                            <Setter TargetName="Fleche" Property="Text" Value="↑"/>
+                                            <Setter TargetName="Fleche" Property="Foreground" Value="{StaticResource TexteDoux}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Abonne}" Value="True">
+                                            <Setter TargetName="Etoile" Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                        <!-- Voiture encore garée : la ligne est cliquable (main + survol) -->
+                                        <DataTrigger Binding="{Binding EncoreGaree}" Value="True">
+                                            <Setter TargetName="Ligne" Property="Cursor" Value="Hand"/>
+                                        </DataTrigger>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding EncoreGaree}" Value="True"/>
+                                                <Condition Binding="{Binding IsMouseOver, ElementName=Ligne}" Value="True"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter TargetName="Ligne" Property="Background" Value="{StaticResource AccentLeger}"/>
+                                        </MultiDataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
