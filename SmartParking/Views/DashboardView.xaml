@@ -1,0 +1,182 @@
+<UserControl x:Class="SmartParking.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:g="clr-namespace:SmartParking.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- Hauteur automatique (minimum fixé) : le contenu n'est jamais coupé -->
+                <RowDefinition Height="Auto" MinHeight="370"/>
+                <RowDefinition Height="Auto" MinHeight="330"/>
+                <RowDefinition Height="Auto" MinHeight="300"/>
+            </Grid.RowDefinitions>
+
+            <!-- ===== Indicateurs ===== -->
+            <UniformGrid Grid.Row="0" Columns="5" Margin="0,0,0,16">
+                <Border Style="{StaticResource Carte}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Occupation actuelle" Foreground="{StaticResource TexteDoux}"/>
+                        <TextBlock x:Name="KpiTaux" FontSize="28" FontWeight="SemiBold" FontFamily="{StaticResource PoliceTitre}"/>
+                        <ProgressBar x:Name="BarreTaux" Maximum="100" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Carte}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Places libres" Foreground="{StaticResource TexteDoux}"/>
+                        <TextBlock x:Name="KpiLibres" FontSize="28" FontWeight="SemiBold" FontFamily="{StaticResource PoliceTitre}"
+                                   Foreground="{StaticResource Succes}"/>
+                        <TextBlock x:Name="KpiDetailPlaces" Foreground="{StaticResource TexteDoux}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Carte}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Recettes aujourd'hui" Foreground="{StaticResource TexteDoux}"/>
+                        <TextBlock x:Name="KpiRecettes" FontSize="28" FontWeight="SemiBold" FontFamily="{StaticResource PoliceTitre}"/>
+                        <TextBlock x:Name="KpiRecettes30" Foreground="{StaticResource TexteDoux}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Carte}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Abonnés actifs" Foreground="{StaticResource TexteDoux}"/>
+                        <TextBlock x:Name="KpiAbonnements" FontSize="28" FontWeight="SemiBold" FontFamily="{StaticResource PoliceTitre}"/>
+                        <TextBlock x:Name="KpiAbonnementsDetail" Foreground="{StaticResource TexteDoux}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Carte}">
+                    <StackPanel>
+                        <TextBlock Text="Durée moyenne" Foreground="{StaticResource TexteDoux}"/>
+                        <TextBlock x:Name="KpiDureeMoyenne" FontSize="28" FontWeight="SemiBold" FontFamily="{StaticResource PoliceTitre}"/>
+                        <TextBlock x:Name="KpiDuree" Foreground="{StaticResource TexteDoux}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- ===== Occupation par heure + heures de pointe + niveaux ===== -->
+            <Grid Grid.Row="1" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="320"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Carte}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock Text="Occupation moyenne par heure (30 derniers jours)" Style="{StaticResource SousTitre}" Margin="0"/>
+                            <TextBlock Text="En rouge : les 3 heures les plus chargées" Foreground="{StaticResource TexteDoux}"
+                                       FontSize="12" Margin="0,2,0,8"/>
+                        </StackPanel>
+                        <g:GraphiqueBarres x:Name="GraphOccupation" Suffixe="%"
+                                           Couleur="{StaticResource TraitFort}" CouleurPointe="{StaticResource CouleurOccupee}"/>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Carte}">
+                    <StackPanel>
+                        <TextBlock Text="Heures de pointe" Style="{StaticResource SousTitre}"/>
+                        <ItemsControl x:Name="ListePointe">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource Trait}" BorderThickness="1" CornerRadius="6"
+                                            Padding="12,6" Margin="0,0,0,6">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Valeur, StringFormat={}{0:0} %}" DockPanel.Dock="Right"
+                                                       FontWeight="SemiBold" Foreground="{StaticResource Danger}"/>
+                                            <TextBlock Text="{Binding Label}"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="TxtConseil" TextWrapping="Wrap" Foreground="{StaticResource TexteDoux}"
+                                   FontSize="12" Margin="0,2,0,14"/>
+
+                        <TextBlock Text="Occupation par niveau (maintenant)" Style="{StaticResource SousTitre}"/>
+                        <ItemsControl x:Name="ListeNiveaux">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,10">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Texte}" DockPanel.Dock="Right" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Niveau}" Foreground="{StaticResource TexteDoux}"/>
+                                        </DockPanel>
+                                        <ProgressBar Value="{Binding Taux, Mode=OneWay}" Maximum="100" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ===== Semaine vs week-end + jours ===== -->
+            <Grid Grid.Row="2" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="320"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Carte}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <TextBlock Text="Semaine ou week-end : quand le mall est-il le plus fréquenté ?" Style="{StaticResource SousTitre}" Margin="0"/>
+                            <TextBlock x:Name="TxtComparaison" Foreground="{StaticResource TexteDoux}" FontSize="12" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <g:GraphiqueCourbe x:Name="GraphSemaine" Suffixe="%" Couleur="{StaticResource CouleurEnCours}"
+                                           Couleur2="{StaticResource Accent}"
+                                           Legende1="Lundi – vendredi" Legende2="Samedi – dimanche"/>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Carte}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Affluence par jour" Style="{StaticResource SousTitre}"/>
+                        <TextBlock DockPanel.Dock="Bottom" x:Name="TxtJourMax" Foreground="{StaticResource TexteDoux}"
+                                   FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <g:GraphiqueBarres x:Name="GraphJours" Suffixe="%" Couleur="{StaticResource TraitFort}" NombrePointes="2"
+                                           CouleurPointe="{StaticResource Accent}"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- ===== Recettes + moyens de paiement ===== -->
+            <Grid Grid.Row="3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="320"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Carte}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button Content="Actualiser" Style="{StaticResource BoutonSecondaire}"
+                                    DockPanel.Dock="Right" Padding="12,5" Click="BtnActualiser_Click"/>
+                            <TextBlock Text="Recettes par jour (14 derniers jours, en DH)" Style="{StaticResource SousTitre}"
+                                       VerticalAlignment="Center" Margin="0"/>
+                        </DockPanel>
+                        <g:GraphiqueCourbe x:Name="GraphRecettes" Couleur="{StaticResource Accent}"/>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Carte}">
+                    <StackPanel>
+                        <TextBlock Text="Moyens de paiement (30 j)" Style="{StaticResource SousTitre}"/>
+                        <ItemsControl x:Name="ListePaiements">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,10">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Valeur, StringFormat={}{0:0} %}" DockPanel.Dock="Right"/>
+                                            <TextBlock Text="{Binding Label}" Foreground="{StaticResource TexteDoux}"/>
+                                        </DockPanel>
+                                        <ProgressBar Value="{Binding Valeur, Mode=OneWay}" Maximum="100" Margin="0,4,0,0"
+                                                     Foreground="{StaticResource CouleurEnCours}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Les abonnés ne paient pas à la sortie : ils paient leur abonnement chaque mois."
+                                   Foreground="{StaticResource TexteFaible}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
