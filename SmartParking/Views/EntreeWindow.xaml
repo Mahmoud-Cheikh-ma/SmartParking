@@ -1,0 +1,29 @@
+<Window x:Class="SmartParking.Views.EntreeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:SmartParking.Controls"
+        Title="Entrée d'un véhicule" Width="480" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource Fond}" Foreground="{StaticResource Texte}">
+    <StackPanel Margin="24,20">
+        <TextBlock Text="Entrée du parking" Style="{StaticResource Titre}" FontSize="20"/>
+        <TextBlock x:Name="TxtPlace" Foreground="{StaticResource TexteDoux}" Margin="0,2,0,14"/>
+
+        <!-- Panneau lumineux de l'entrée : places libres par niveau -->
+        <c:PanneauLed x:Name="Led" Cliquable="False" Margin="0,0,0,16"/>
+
+        <TextBlock Text="Plaque lue par la caméra" Style="{StaticResource Etiquette}"/>
+        <TextBox x:Name="TxtPlaque" Style="{StaticResource SaisiePlaque}" FontSize="22" Padding="6,4"
+                 ToolTip="Exemple : 12345-A-6"/>
+        <CheckBox x:Name="ChkPmr" Content="Carte PMR présentée à l'agent" Margin="0,12,0,0" Visibility="Collapsed"/>
+
+        <TextBlock x:Name="TxtInfo" Foreground="{StaticResource TexteDoux}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"/>
+        <TextBlock x:Name="TxtErreur" Foreground="{StaticResource Danger}" TextWrapping="Wrap" Margin="0,10,0,0"
+                   Visibility="Collapsed"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Annuler" Style="{StaticResource BoutonSecondaire}" IsCancel="True" Margin="0,0,10,0"/>
+            <Button Content="Ouvrir la barrière" IsDefault="True" Click="BtnValider_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
